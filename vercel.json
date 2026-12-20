@@ -80,6 +80,17 @@
       "statusCode": 301
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.junokd02.com"
+        }
+      ],
+      "destination": "https://junokd02.com/",
+      "statusCode": 301
+    },
+    {
       "source": "/:path*",
       "has": [
         {
