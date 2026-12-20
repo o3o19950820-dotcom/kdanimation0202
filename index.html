@@ -205,9 +205,21 @@ addEventListener('hashchange',routeOld);routeOld()
 <input autocomplete="username" id="adminEmail" placeholder="관리자 이메일" aria-label="관리자 이메일" type="email"/>
 <input autocomplete="current-password" id="adminPw" aria-label="비밀번호" placeholder="비밀번호" type="password"/>
 <button class="btn" type="button" id="loginBtn" disabled>연결 중…</button>
+<button type="button" class="btn light" id="pwResetMail">비밀번호 찾기 · 이메일 발송</button>
 <p class="hint">기존 매장 관리자 계정으로 로그인해 주세요.</p>
 </form>
 <div class="hidden" id="adminPanel">
+<details id="pwSettings" style="margin-bottom:18px;border:1px solid #cfbfaa;padding:14px">
+<summary style="cursor:pointer;font-weight:600">비밀번호 변경</summary>
+<form id="pwForm" class="form" style="margin-top:14px">
+<p class="hint">현재 로그인한 관리자 계정의 비밀번호를 변경합니다. 새 비밀번호는 8자 이상 입력해 주세요.</p>
+<label id="pwReauth" class="hidden">현재 비밀번호<input id="pwOld" autocomplete="current-password" type="password" disabled></label>
+<label>새 비밀번호<input id="pwNew" type="password" autocomplete="new-password" minlength="8" required></label>
+<label>새 비밀번호 확인<input id="pwRepeat" type="password" autocomplete="new-password" minlength="8" required></label>
+<button type="submit" id="pwSave" class="btn">새 비밀번호 저장</button>
+<p role="status" class="hint" id="pwResult"></p>
+</form></details>
+
 <section class="visitor-dashboard">
 <h3>방문자 통계</h3>
 <div class="visitor-stat-grid">
@@ -366,6 +378,64 @@ document.addEventListener('click',e=>{
 })
 
 
+import {updatePassword, EmailAuthProvider, reauthenticateWithCredential, sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+const pwForm=$('pwForm'), pwResult=$('pwResult'), oldPw=$('pwOld');
+function clearPw(){
+  pwForm.reset();
+  oldPw.disabled=true;
+  oldPw.required=false;
+  $('pwReauth').classList.add('hidden');
+  pwResult.textContent='';
+}
+$('pwSettings').ontoggle=()=>{if(!$('pwSettings').open)clearPw()};
+dialog.addEventListener('close',()=>{$('pwSettings').open=false;clearPw()});
+pwForm.onsubmit=async e=>{
+  e.preventDefault();
+  const user=auth.currentUser, save=$('pwSave');
+  if(save.disabled||!user||$('adminPanel').classList.contains('hidden'))return;
+  const next=$('pwNew').value;
+  if(next.length<8||next!==$('pwRepeat').value){
+    pwResult.textContent='8자 이상의 새 비밀번호를 두 칸에 똑같이 입력해 주세요.';
+    $('pwRepeat').focus();return;
+  }
+  save.disabled=true;
+  pwResult.textContent='변경 중입니다…';
+  try{
+    if(!oldPw.disabled){
+      const credential=EmailAuthProvider.credential(user.email,oldPw.value);
+      oldPw.value='';
+      await reauthenticateWithCredential(user,credential);
+    }
+    if(auth.currentUser!==user||!$('pwSettings').open)return;
+    await updatePassword(user,next);
+    clearPw();
+    pwResult.textContent='비밀번호가 변경됐어요. 다음 로그인부터 새 비밀번호를 사용하세요.';
+  }catch(err){
+    if(auth.currentUser!==user)return;
+    if(err.code==='auth/requires-recent-login'){
+      $('pwReauth').classList.remove('hidden');
+      oldPw.disabled=false;oldPw.required=true;
+      pwResult.textContent='추가 본인 확인이 필요해요. 현재 비밀번호를 입력하고 다시 저장해 주세요. 기억나지 않으면 로그아웃하지 마세요.';
+      oldPw.focus();
+    }else if(['auth/invalid-credential','auth/wrong-password'].includes(err.code)){
+      pwResult.textContent='현재 비밀번호를 확인해 주세요.';
+    }else if(['auth/weak-password','auth/password-does-not-meet-requirements'].includes(err.code)){
+      pwResult.textContent='더 긴 비밀번호에 대소문자, 숫자, 특수문자를 섞어 주세요.';
+    }else{
+      pwResult.textContent='변경을 확인하지 못했어요. 연결 상태를 확인하고 잠시 후 다시 시도해 주세요.';
+    }
+  }finally{save.disabled=false}
+};
+$('pwResetMail').onclick=async()=>{
+  const email=$('adminEmail'),btn=$('pwResetMail');
+  if(!email.value.trim()||!email.checkValidity()){toast('관리자 이메일을 입력해 주세요.');email.focus();return}
+  if(btn.disabled||!confirm('입력한 이메일로 비밀번호 재설정 링크를 보낼까요?'))return;
+  btn.disabled=true;
+  try{await sendPasswordResetEmail(auth,email.value.trim());toast('등록된 이메일이라면 받은편지함과 스팸함을 확인해 주세요.')}
+  catch(err){toast(err.code==='auth/user-not-found'?'등록된 이메일이라면 받은편지함과 스팸함을 확인해 주세요.':'잠시 후 다시 시도해 주세요.')}
+  finally{setTimeout(()=>{btn.disabled=false},30000)}
+};
+
 async function adminApi(action,payload={}){
   const user=auth.currentUser;
   if(!user) throw new Error('관리자 로그인이 필요합니다.');
@@ -416,6 +486,7 @@ onAuthStateChanged(auth,async(user)=>{
 });
 
 function showLogin(){
+  $('pwSettings').open=false;clearPw();
   inquiryCache=[];$('adminContent').replaceChildren();$('seoAdminOverlay')?.classList.remove('open')
   for(const id of ['todayVisitors','weeklyVisitors','totalVisitors'])$(id).textContent='–'
 
