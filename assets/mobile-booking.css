@@ -1,0 +1,14 @@
+#kdBooking{display:none}
+@media(max-width:768px){
+ html{scroll-padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ body .juno-sticky,body .ju-bar{display:none!important}
+ #kdSpace{height:calc(58px + env(safe-area-inset-bottom));flex:none;grid-column:1/-1}
+ #kdBooking{display:grid;grid-template-columns:1fr 1fr 2fr;position:fixed;inset:auto 0 0;z-index:900;background:#f8f3e9;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);border-top:1px solid #604b3626;box-shadow:0 -3px 14px #3828180a}
+ #kdBooking a{display:flex;align-items:center;justify-content:center;min-height:56px;font:500 14px/1.4 Pre,system-ui,sans-serif;color:#544734;background:#f8f3e9;text-decoration:none;letter-spacing:-.02em;padding:0;margin:0;border-radius:0}
+ #kdBooking a+a{border-left:1px solid #dcd2c3}
+ #kdBooking a:last-child{background:#535337;color:#fff9ef;font-weight:600;font-size:16px}
+ #kdBooking a:active{filter:brightness(.93)}
+ body:has(dialog[open],#admin:not([hidden]).admin,#links:not([hidden])) #kdBooking{display:none}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:768px){body.juno-has-sticky{padding-bottom:0}}

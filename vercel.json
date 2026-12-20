@@ -3,17 +3,98 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     },
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" },
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
+    }
+  ],
+  "buildCommand": "node scripts/build-site.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/price-page.js": {
+      "includeFiles": "price.html"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/designer-seodan.html",
+      "destination": "https://junokd02.com/designers/seodan.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/designer-hyejin.html",
+      "destination": "https://junokd02.com/designers/hyejin.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/designer-hobin.html",
+      "destination": "https://junokd02.com/designers/hobin.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/designer-seolbin.html",
+      "destination": "https://junokd02.com/designers/seolbin.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/designer-park-sangil.html",
+      "destination": "https://junokd02.com/designers/",
+      "statusCode": 301
+    },
+    {
+      "source": "/kondae-layered-cut.html",
+      "destination": "https://junokd02.com/styles/layered-cut.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/kondae-hush-cut.html",
+      "destination": "https://junokd02.com/styles/hush-cut.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/kondae-layered-perm.html",
+      "destination": "https://junokd02.com/styles/layered-perm.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.junokd02.com"
+        }
+      ],
+      "destination": "https://junokd02.com/:path*",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/price.html",
+      "destination": "/api/price-page"
     }
   ]
 }

@@ -50,7 +50,7 @@ function cleanItem(item) {
   return { category, name, price, note };
 }
 
-async function getPrices(adminDb) {
+export async function getPrices(adminDb) {
   const snap = await adminDb.collection('site').doc('prices').get();
   if (!snap.exists) return [];
 
