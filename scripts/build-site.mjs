@@ -20,3 +20,12 @@ function build(dir=''){
  }
 }
 build();
+
+// Fail the build if sitemap pages or common click tracking are missing.
+const xml=readFileSync('dist/sitemap.xml','utf8');
+for(const [,address] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)){
+ const url=new URL(address), route=url.pathname;
+ if(route==='/price.html')continue; // Rendered by api/price-page.js
+ const html=readFileSync('dist'+route+(route.endsWith('/')?'index.html':''),'utf8');
+ if(!html.includes('GTM-N8RH5D47')||html.split('/assets/analytics.js').length!==2)throw Error('Check tracking on '+route);
+}

@@ -12,7 +12,7 @@ const booking = `<div id="kdSpace" aria-hidden="true"></div>
 export function decorate(html){
  if(!/<\/head>/i.test(html)||html.includes('id="kdBooking"'))return html;
  const tags=links.filter(([key])=>!html.includes(key)).map(([,tag])=>tag).join('\n');
- return html.replace(/<\/head>/i,()=>tags+'\n<link rel="stylesheet" href="/assets/mobile-booking.css"></head>')
+ return html.replace(/<\/head>/i,()=>tags+'\n<link rel="stylesheet" href="/assets/mobile-booking.css"><script defer src="/assets/analytics.js"></script></head>')
  .replace(/<\/body>\s*(?:<\/html>)?\s*$/i,()=>booking+'</body></html>')
  .replaceAll('/#location','/#contact');
 }
