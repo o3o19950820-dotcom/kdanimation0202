@@ -1,5 +1,5 @@
 import { db, doc, onSnapshot } from '/firebase.js';
-const designers={seodan:['서단','/designers/seodan.html'],hyejin:['혜진','/designers/hyejin.html'],jihyung:['지형','/designers/jihyung.html'],hobin:['호빈','/designers/hobin.html'],baekgun:['백건','/designers/baekgun.html'],seolbin:['설빈','/designers/seolbin.html'],jungmin:['정민','/designers/jungmin.html'],'park-sangil':['박상일','/designer-park-sangil.html']};
+const designers={sia:['시아','/designers/sia.html'],seodan:['서단','/designers/seodan.html'],hyejin:['혜진','/designers/hyejin.html'],jihyung:['지형','/designers/jihyung.html'],hobin:['호빈','/designers/hobin.html'],baekgun:['백건','/designers/baekgun.html'],seolbin:['설빈','/designers/seolbin.html'],jungmin:['정민','/designers/jungmin.html'],'park-sangil':['박상일','/designers/park-sangil.html']};
 const aliases={'jihyung':'jihyung','baekgun':'baekgun','jungmin':'jungmin'};
 const path=location.pathname;
 let selected=path.match(/^\/designers\/([^/]+)\.html$/)?.[1]||'';
