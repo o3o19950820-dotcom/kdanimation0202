@@ -48,6 +48,7 @@ document.querySelectorAll('[data-inquiry-tab]').forEach(btn=>{
 $('inquiryCreateForm')?.addEventListener('submit', async (e)=>{
   e.preventDefault();
   const btn=$('inquirySubmitBtn');
+  if(btn.disabled)return;
   btn.disabled=true;
   btn.textContent='등록 중...';
 
@@ -71,6 +72,7 @@ $('inquiryCreateForm')?.addEventListener('submit', async (e)=>{
       </div>`;
     e.target.reset();
     toast('문의 등록 완료');
+    window.junoTrack?.('inquiry_success');
   }catch(err){
     toast(err.message);
   }finally{

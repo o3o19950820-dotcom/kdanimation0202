@@ -6,9 +6,9 @@ const links = [
 ];
 const booking = `<div id="kdSpace" aria-hidden="true"></div>
 <div role="navigation" aria-label="매장 바로가기" id="kdBooking">
-<a href="tel:024976050" aria-label="전화 02-497-6050">전화</a>
-<a href="https://map.naver.com/p/entry/place/33431131">길찾기</a>
-<a href="https://map.naver.com/p/entry/place/33431131?placePath=%2Fstylist">네이버 예약 ↗</a></div>`;
+<a data-analytics-event="phone_click" href="tel:024976050" aria-label="전화 02-497-6050">전화</a>
+<a data-analytics-event="map_click" href="https://map.naver.com/p/entry/place/33431131">길찾기</a>
+<a data-analytics-event="reserve_click" href="https://map.naver.com/p/entry/place/33431131?placePath=%2Fstylist">네이버 예약 ↗</a></div>`;
 export function decorate(html){
  if(!/<\/head>/i.test(html)||html.includes('id="kdBooking"'))return html;
  const tags=links.filter(([key])=>!html.includes(key)).map(([,tag])=>tag).join('\n');
